@@ -1,170 +1,138 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 session_start();
+include("includes/db.php");
 
-if (!isset($_SESSION['admin'])) {
+if(!isset($_SESSION['id'])){
     header("Location: login.php");
     exit();
 }
 
-include("../includes/db.php");
+if(isset($_POST['book'])){
 
-$result = mysqli_query($conn, "SELECT * FROM appointments");
+    $user_id = $_SESSION['id'];
+    $owner_name = $_POST['owner_name'];
+    $pet_name = $_POST['pet_name'];
+    $pet_type = $_POST['pet_type'];
+    $breed = $_POST['breed'];
+    $age = $_POST['age'];
+    $service = $_POST['service'];
+    $doctor = $_POST['doctor'];
+    $appointment_date = $_POST['appointment_date'];
+    $appointment_time = $_POST['appointment_time'];
+    $notes = $_POST['notes'];
+
+    $sql = "INSERT INTO appointments
+    (user_id,owner_name,pet_name,pet_type,breed,age,service,doctor,appointment_date,appointment_time,notes)
+    VALUES
+    ('$user_id','$owner_name','$pet_name','$pet_type','$breed','$age','$service','$doctor','$appointment_date','$appointment_time','$notes')";
+
+    if(mysqli_query($conn,$sql)){
+        echo "<script>alert('Appointment Booked Successfully!');</script>";
+    }else{
+        echo "<script>alert('Something went wrong!');</script>";
+    }
+
+}
 ?>
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manage Appointments</title>
 
-<link rel="stylesheet" href="../css/dashboard.css">
+<title>Book Appointment</title>
 
-<style>
-body{
-    background:#f5f5f5;
-    font-family:Arial, Helvetica, sans-serif;
-}
+<link rel="stylesheet" href="css/appointment.css">
 
-.main{
-    width:95%;
-    margin:30px auto;
-    background:#fff;
-    padding:20px;
-    border-radius:10px;
-    box-shadow:0 0 10px rgba(0,0,0,0.1);
-}
-
-h2{
-    text-align:center;
-    margin-bottom:20px;
-    color:#0f766e;
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-}
-
-table th{
-    background:#0f766e;
-    color:white;
-    padding:12px;
-}
-
-table td{
-    border:1px solid #ddd;
-    padding:10px;
-    text-align:center;
-}
-
-.approve{
-    background:#28a745;
-    color:white;
-    padding:6px 10px;
-    text-decoration:none;
-    border-radius:5px;
-}
-
-.reject{
-    background:#ffc107;
-    color:black;
-    padding:6px 10px;
-    text-decoration:none;
-    border-radius:5px;
-}
-
-.delete{
-    background:#dc3545;
-    color:white;
-    padding:6px 10px;
-    text-decoration:none;
-    border-radius:5px;
-}
-
-.back{
-    display:inline-block;
-    margin-top:20px;
-    background:#0f766e;
-    color:white;
-    padding:10px 15px;
-    text-decoration:none;
-    border-radius:5px;
-}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 </head>
 
 <body>
 
-<div class="main">
+<div class="container">
 
-<h2>🐾 Manage Appointments</h2>
+<h2>Book Appointment</h2>
 
-<table>
+<form method="POST">
 
-<tr>
-<th>ID</th>
-<th>Owner</th>
-<th>Pet</th>
-<th>Service</th>
-<th>Doctor</th>
-<th>Date</th>
-<th>Time</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
+<input type="text"
+name="owner_name"
+placeholder="Owner Name"
+required>
 
-<?php while($row = mysqli_fetch_assoc($result)){ ?>
+<input type="text"
+name="pet_name"
+placeholder="Pet Name"
+required>
 
-<tr>
+<select name="pet_type" required>
 
-<td><?php echo $row['id']; ?></td>
+<option value="">Select Pet</option>
 
-<td><?php echo $row['owner_name']; ?></td>
+<option>Dog</option>
 
-<td><?php echo $row['pet_name']; ?></td>
+<option>Cat</option>
 
-<td><?php echo $row['service']; ?></td>
+<option>Bird</option>
 
-<td><?php echo $row['doctor']; ?></td>
+<option>Rabbit</option>
 
-<td><?php echo $row['appointment_date']; ?></td>
+<option>Other</option>
 
-<td><?php echo $row['appointment_time']; ?></td>
+</select>
 
-<td><?php echo $row['status']; ?></td>
+<input type="text"
+name="breed"
+placeholder="Breed">
 
-<td>
+<input type="number"
+name="age"
+placeholder="Pet Age">
 
-<a class="approve"
-href="approve.php?id=<?php echo $row['id']; ?>">
-Approve
-</a>
+<select name="service">
 
-<a class="reject"
-href="reject.php?id=<?php echo $row['id']; ?>">
-Reject
-</a>
+<option>General Check-up</option>
 
-<a class="delete"
-href="delete.php?id=<?php echo $row['id']; ?>"
-onclick="return confirm('Are you sure you want to delete this appointment?');">
-Delete
-</a>
+<option>Vaccination</option>
 
-</td>
+<option>Pet Grooming</option>
 
-</tr>
+<option>Surgery</option>
 
-<?php } ?>
+<option>Dental Care</option>
 
-</table>
+<option>Emergency Care</option>
 
-<a href="dashboard.php" class="back">⬅ Back to Dashboard</a>
+</select>
+
+<select name="doctor">
+
+<option>Dr. Sarah Johnson</option>
+
+<option>Dr. Michael Brown</option>
+
+<option>Dr. Emily Wilson</option>
+
+</select>
+
+<input type="date"
+name="appointment_date"
+required>
+
+<input type="time"
+name="appointment_time"
+required>
+
+<textarea
+name="notes"
+placeholder="Additional Notes"></textarea>
+
+<button
+type="submit"
+name="book">
+Book Appointment
+</button>
+
+</form>
 
 </div>
 
